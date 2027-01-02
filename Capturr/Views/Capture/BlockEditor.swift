@@ -61,6 +61,18 @@ class ActiveTextFieldHolder: ObservableObject {
     }
 }
 
+// UIKit reports both ranges in UTF-16 units. Only expand a single backspace.
+func emptyPairRange(in text: String, selection: NSRange, deletion: NSRange) -> NSRange? {
+    let cursor = selection.location
+    guard selection.length == 0, cursor >= 2, cursor <= text.utf16.count - 2,
+          deletion == NSRange(location: cursor - 1, length: 1) else { return nil }
+
+    let candidate = NSRange(location: cursor - 2, length: 4)
+    guard let range = Range(candidate, in: text) else { return nil }
+    let pair = text[range]
+    return pair == "[[]]" || pair == "^^^^" ? candidate : nil
+}
+
 // MARK: - UIKit TextField wrapper
 
 // Bridge UIKit's multiline sizing, selection, and Return interception into SwiftUI.
@@ -115,6 +127,16 @@ private struct BlockTextField: UIViewRepresentable {
         func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
             if text == "\n" {
                 parent.onReturn()
+                return false
+            }
+            if text.isEmpty, textView.markedTextRange == nil,
+               let pair = emptyPairRange(in: textView.text, selection: textView.selectedRange, deletion: range),
+               let start = textView.position(from: textView.beginningOfDocument, offset: pair.location),
+               let end = textView.position(from: start, offset: pair.length),
+               let target = textView.textRange(from: start, to: end) {
+                textView.replace(target, withText: "")
+                textView.selectedRange = NSRange(location: pair.location, length: 0)
+                textViewDidChange(textView)
                 return false
             }
             return true
