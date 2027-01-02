@@ -122,7 +122,14 @@ struct CaptureVoice: View {
             Spacer()
         }
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(isRecording)
         .toolbar {
+            if isRecording {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Back", systemImage: "chevron.backward") { dismiss() }
+                        .labelStyle(.iconOnly)
+                }
+            }
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     showImporter = true
