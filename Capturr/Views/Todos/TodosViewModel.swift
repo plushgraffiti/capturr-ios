@@ -148,6 +148,7 @@ final class TodosViewModel: ObservableObject {
         // Cleanup needs the union from every section because one TODO can match
         // several section queries but should exist only once in SwiftData.
         var allFetchedUids = Set<String>()
+        var allSectionsSucceeded = true
 
         for section in enabledSections {
             let query = syncManager.buildQuery(
@@ -168,13 +169,12 @@ final class TodosViewModel: ObservableObject {
             } catch is CancellationError {
                 return
             } catch {
+                allSectionsSucceeded = false
                 lastError = error.localizedDescription
             }
         }
 
-        // FIXME: Skip cleanup if any section query fails; a partial UID set can delete valid cached TODOs.
-        // https://github.com/plushgraffiti/capturr-ios/issues/30
-        if !skipCleanup {
+        if !skipCleanup && allSectionsSucceeded {
             try? syncManager.cleanupOrphanedTodos(validUids: allFetchedUids)
         }
 
