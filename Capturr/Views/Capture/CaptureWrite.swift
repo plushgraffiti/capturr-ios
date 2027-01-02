@@ -36,6 +36,15 @@ struct CaptureWrite: View {
         .background(Color(.systemBackground))
         .navigationTitle("New Note")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(hasContent)
+        .toolbar {
+            if hasContent {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Back", systemImage: "chevron.backward") { dismiss() }
+                        .labelStyle(.iconOnly)
+                }
+            }
+        }
         .onChange(of: focusedId) { _, newValue in
             if newValue != nil {
                 hasBegunEditing = true

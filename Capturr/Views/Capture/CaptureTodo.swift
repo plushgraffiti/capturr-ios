@@ -70,6 +70,15 @@ struct CaptureTodo: View {
         }
         .navigationTitle("New To-Dos")
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden(hasNonEmptyTodos)
+        .toolbar {
+            if hasNonEmptyTodos {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Back", systemImage: "chevron.backward") { dismiss() }
+                        .labelStyle(.iconOnly)
+                }
+            }
+        }
     }
 
     private func submit(graphId: String?, graphName: String) {
